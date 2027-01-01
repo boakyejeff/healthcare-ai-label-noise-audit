@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Clinical Label Noise Audit</title>
+<style>
+
+body { font-family: -apple-system, 'Segoe UI', Arial, sans-serif; margin: 0; background: #f4f6f8; color: #17202a; }
+main { max-width: 880px; margin: 0 auto; padding: 32px 24px 48px; background: #fff; }
+h1 { font-size: 28px; margin: 0 0 6px; } h2 { font-size: 19px; margin: 28px 0 10px; border-bottom: 2px solid #1f6f5b; padding-bottom: 4px; }
+.sub { color: #445; margin: 0 0 8px; } .tag { display:inline-block; background:#e6f2ee; color:#14532d; padding:3px 10px; border-radius:12px; font-size:13px; }
+.cards { display:flex; gap:12px; flex-wrap:wrap; margin:18px 0; }
+.card { flex:1 1 160px; background:#eef4f7; border:1px solid #cfdde6; border-radius:10px; padding:14px; }
+.card b { font-size:26px; display:block; color:#14532d; } .card span { font-size:13px; color:#334; }
+table { border-collapse: collapse; width:100%; margin:10px 0; font-size:14px; }
+th,td { border:1px solid #cfd8dc; padding:7px 9px; text-align:left; } th { background:#e6f2ee; }
+.bar-row { display:flex; align-items:center; gap:10px; margin:7px 0; font-size:14px; }
+.bar-label { width:170px; } .bar-track { flex:1; background:#e3e8ec; height:18px; border-radius:4px; overflow:hidden; }
+.bar-fill { display:block; height:100%; background:#1f6f5b; } .bar-val { width:70px; font-weight:600; }
+li { margin:5px 0; } .foot { margin-top:30px; font-size:13px; color:#445; border-top:1px solid #ccc; padding-top:12px; }
+</style></head><body><main>
+<h1>Clinical Label Noise Audit</h1><p class="sub">How noisy expert labels cap the accuracy a healthcare AI team can honestly claim</p>
+<span class="tag">Synthetic data only. Built for this outreach follow-up, not past employment.</span>
+
+<div class="cards">
+<div class="card"><b>0.555</b><span>Fleiss kappa, 3 raters, 1200 synthetic cases</span></div>
+<div class="card"><b>67.1%</b><span>unanimous agreement, of 1200 cases</span></div>
+<div class="card"><b>92.0%</b><span>majority label vs hidden truth, 400 test cases (the ceiling)</span></div>
+<div class="card"><b>75.0%</b><span>majority vs truth on 292 borderline cases</span></div>
+</div>
+<h2>What I built</h2>
+<p>A label quality audit for synthetic clinical triage cases (urgent referral or not). Three synthetic raters label 1200 cases across clear, borderline, atypical, and low quality case types. I computed Cohen and Fleiss kappa by hand, trained a small logistic model on majority labels only, and clustered model versus label disagreements by case type. No patient data was used.</p>
+<h2>Findings from the run</h2><ul><li>Fleiss kappa across 3 synthetic raters was 0.555 on 1200 cases, and raters were unanimous on only 67.1% of 1200 cases.</li><li>Majority labels matched the hidden truth on 90.4% of 1200 cases overall, but only 75.0% of 292 borderline cases, versus 99.8% of 540 clear cases.</li><li>On 400 test cases the simple model scored 72.8% against majority labels and 78.2% against the hidden truth, while majority labels themselves reached 92.0% against truth. That last number is the ceiling a majority-label score can honestly claim.</li><li>Model versus majority disagreements (109 of 400 test cases) ran at 41.8% of 67 low quality test cases and 31.9% of 94 borderline test cases, versus 18.2% of 181 clear test cases.</li></ul>
+<h2>Majority label vs hidden truth, by case type</h2>
+<div class="bar-row"><span class="bar-label">clear</span><span class="bar-track"><span class="bar-fill" style="width:99.8%"></span></span><span class="bar-val">99.8%</span></div>
+<div class="bar-row"><span class="bar-label">borderline</span><span class="bar-track"><span class="bar-fill" style="width:75.0%"></span></span><span class="bar-val">75.0%</span></div>
+<div class="bar-row"><span class="bar-label">atypical</span><span class="bar-track"><span class="bar-fill" style="width:87.1%"></span></span><span class="bar-val">87.1%</span></div>
+<div class="bar-row"><span class="bar-label">low_quality</span><span class="bar-track"><span class="bar-fill" style="width:90.7%"></span></span><span class="bar-val">90.7%</span></div>
+
+<h2>Model disagreement rate on test cases, by case type</h2>
+<div class="bar-row"><span class="bar-label">clear</span><span class="bar-track"><span class="bar-fill" style="width:18.2%"></span></span><span class="bar-val">18.2%</span></div>
+<div class="bar-row"><span class="bar-label">borderline</span><span class="bar-track"><span class="bar-fill" style="width:31.9%"></span></span><span class="bar-val">31.9%</span></div>
+<div class="bar-row"><span class="bar-label">atypical</span><span class="bar-track"><span class="bar-fill" style="width:31.0%"></span></span><span class="bar-val">31.0%</span></div>
+<div class="bar-row"><span class="bar-label">low_quality</span><span class="bar-track"><span class="bar-fill" style="width:41.8%"></span></span><span class="bar-val">41.8%</span></div>
+
+<h2>Table</h2>
+<table><tr><th>Case type</th><th>n</th><th>Unanimous %</th><th>Majority vs truth %</th><th>Model disagreement % (test)</th></tr>
+<tr><td>clear</td><td>540</td><td>91.9</td><td>99.8</td><td>18.2</td></tr><tr><td>borderline</td><td>292</td><td>39.4</td><td>75.0</td><td>31.9</td></tr><tr><td>atypical</td><td>186</td><td>47.8</td><td>87.1</td><td>31.0</td></tr><tr><td>low_quality</td><td>182</td><td>57.7</td><td>90.7</td><td>41.8</td></tr>
+</table>
+<h2>Audit checklist</h2><ul><li>Report inter-rater kappa overall and by case type before training.</li><li>Keep a hidden adjudicated set that no rater majority can contaminate.</li><li>Cluster model versus label disagreements by case type, image quality, and site.</li><li>Quote accuracy against the adjudicated set, with the label ceiling stated.</li><li>Route borderline and low quality cases to adjudication, not majority vote.</li></ul>
+<h2>Why this, from my record</h2>
+<p>In my teledermatology clinical AI evaluation work, the derived top-1 broad-category kappa was about 0.20 (the only reported kappa is adjudication agreement, 0.821), which is the finding this demo extends. At Handshake AI I built evaluation rubrics and failure taxonomies. Jeffrey Appiagyei is a PhD candidate in Data Science and Informatics at the University of Missouri, and a 2026 World Food Prize Foundation Top Agri-food Pioneer. Portfolio: https://boakyejeff.github.io</p>
+<h2>Limits</h2>
+<p>Synthetic raters flip labels at planted rates, so the kappa values illustrate the audit method, not any real clinical service. The hidden truth exists only because the data is synthetic. In a real program the substitute is an adjudicated reference set, which is the point of the checklist.</p>
+
+<p class="foot">Jeffrey Appiagyei | PhD Candidate, Data Science &amp; Informatics, University of Missouri | 2026 World Food Prize Foundation Top Agri-food Pioneer | linkedin.com/in/jeffrey-appiagyei | boakyejeff.github.io<br>Portfolio: boakyejeff.github.io | Code in this repository.</p>
+</main></body></html>
